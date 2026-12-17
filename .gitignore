@@ -1,0 +1,6 @@
+sources/
+qa/
+__pycache__/
+*.pyc
+_site/
+results/lp-certificates.json

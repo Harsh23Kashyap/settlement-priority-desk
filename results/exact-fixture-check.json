@@ -1,0 +1,28 @@
+{
+  "passed": true,
+  "enumerated_assignments": 243,
+  "feasible_assignments": 6,
+  "volume_first": [
+    8,
+    2,
+    [
+      2,
+      0,
+      2,
+      2,
+      2
+    ]
+  ],
+  "coverage_first": [
+    4,
+    4,
+    [
+      2,
+      2,
+      0,
+      0,
+      0
+    ]
+  ],
+  "note": "Exact integer zero-fee test fixture only; not part of positive-fee source cohort or endpoint."
+}

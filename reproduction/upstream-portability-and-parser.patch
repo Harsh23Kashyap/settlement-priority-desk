@@ -1,0 +1,229 @@
+diff --git a/synthetic_data_generator/synthetic_data_gen_options.cc b/synthetic_data_generator/synthetic_data_gen_options.cc
+index 87b7f2f..3f7cb59 100644
+--- a/synthetic_data_generator/synthetic_data_gen_options.cc
++++ b/synthetic_data_generator/synthetic_data_gen_options.cc
+@@ -75,16 +75,16 @@ CycleDistribution::parse_cycle_dist(
+ 	int score_buf_idx = 0;
+ 
+ 	for (int i = 2; i <= *distribution_size; i++) {
+-		sprintf(buf, "experiment/cycle_size_dist/%u %%u", i);
++		sprintf(buf, "experiment/cycle_size_dist/%u %%lf", i);
+ 
+-		uint32_t val;
++		double val;
+ 		count = fy_document_scanf(fyd,
+ 			buf,
+ 			&val);
+ 		if (count != 1) {
+ 			return false;
+ 		}
+-		if (val == 0)
++		if (!(val > 0))
+ 		{
+ 			return false;
+ 		}
+@@ -109,7 +109,7 @@ bool CycleDistribution::parse(struct fy_document* fyd, int num_assets) {
+ 	}
+ 	if (distribution_size > 1)
+ 	{
+-		create_acc_probabilities(individual_scores, distribution_size);
++		create_acc_probabilities(individual_scores, distribution_size - 1);
+ 	}
+ 	return true;
+ }
+diff --git a/lib/merkle_trie_toolkit/include/mtt/ephemeral_trie/atomic_ephemeral_trie.h b/lib/merkle_trie_toolkit/include/mtt/ephemeral_trie/atomic_ephemeral_trie.h
+index 933ebff..44961b6 100644
+--- a/lib/merkle_trie_toolkit/include/mtt/ephemeral_trie/atomic_ephemeral_trie.h
++++ b/lib/merkle_trie_toolkit/include/mtt/ephemeral_trie/atomic_ephemeral_trie.h
+@@ -1,4 +1,6 @@
+ #pragma once
++#include "utils/compat.h"
++
+ 
+ #include <array>
+ #include <atomic>
+@@ -601,7 +603,7 @@ ATN_DECL :: insert(prefix_t const& new_prefix,
+                 }
+             }
+         }
+-        __builtin_ia32_pause();
++        SPINLOCK_PAUSE();
+     }
+ }
+ 
+@@ -625,7 +627,7 @@ ATN_DECL :: bump_size(prefix_t const& bump_prefix,
+             child.bump_size(bump_prefix, allocator);
+             return;
+         }
+-        __builtin_ia32_pause();
++        SPINLOCK_PAUSE();
+     }
+ }
+ 
+diff --git a/lib/merkle_trie_toolkit/include/mtt/layered_trie/layered_trie.h b/lib/merkle_trie_toolkit/include/mtt/layered_trie/layered_trie.h
+index c34b8c7..a4b33c7 100644
+--- a/lib/merkle_trie_toolkit/include/mtt/layered_trie/layered_trie.h
++++ b/lib/merkle_trie_toolkit/include/mtt/layered_trie/layered_trie.h
+@@ -1,4 +1,6 @@
+ #pragma once
++#include "utils/compat.h"
++
+ 
+ #include "mtt/common/prefix.h"
+ #include "mtt/common/types.h"
+@@ -903,7 +905,7 @@ LTN_DECL::insert(
+ 				delete new_node;
+ 			}
+ 		}
+-		__builtin_ia32_pause();
++		SPINLOCK_PAUSE();
+ 	}
+ }
+ 
+@@ -1169,7 +1171,7 @@ AMTN_DECL :: get_or_make_subnode_ref(const prefix_t& query_prefix, const PrefixL
+ 			}
+ 			gc.free(intermediate);
+ 		}
+-		__builtin_ia32_pause();
++		SPINLOCK_PAUSE();
+ 	}
+ }
+ 
+diff --git a/lib/merkle_trie_toolkit/include/mtt/memcached_snapshot_trie/durable_interface.h b/lib/merkle_trie_toolkit/include/mtt/memcached_snapshot_trie/durable_interface.h
+index af03421..fefeba2 100644
+--- a/lib/merkle_trie_toolkit/include/mtt/memcached_snapshot_trie/durable_interface.h
++++ b/lib/merkle_trie_toolkit/include/mtt/memcached_snapshot_trie/durable_interface.h
+@@ -148,7 +148,7 @@ class DurableValue
+ 
+     void add_key(const TriePrefix auto& key)
+     {
+-        static_assert(key.size_bytes() == KEY_LEN_BYTES, "key len mismatch");
++        static_assert(std::remove_cvref_t<decltype(key)>::size_bytes() == KEY_LEN_BYTES, "key len mismatch");
+         utils::print_assert(buffer.size() == 1, "key should be first addition");
+ 
+         key.write_bytes_to(buffer, key.len());
+diff --git a/lib/merkle_trie_toolkit/include/mtt/memcached_snapshot_trie/memcache_trie.h b/lib/merkle_trie_toolkit/include/mtt/memcached_snapshot_trie/memcache_trie.h
+index a904633..6f4d313 100644
+--- a/lib/merkle_trie_toolkit/include/mtt/memcached_snapshot_trie/memcache_trie.h
++++ b/lib/merkle_trie_toolkit/include/mtt/memcached_snapshot_trie/memcache_trie.h
+@@ -1,4 +1,6 @@
+ #pragma once
++#include "utils/compat.h"
++
+ 
+ #include "mtt/common/prefix.h"
+ #include "mtt/common/types.h"
+@@ -397,7 +399,7 @@ class MemcacheTrie
+                                                 const PrefixLenBits query_len,
+                                                 uint32_t current_timestamp)
+     {
+-        return root->template get_or_make_subnode_ref(
++        return root->get_or_make_subnode_ref(
+             query_prefix, query_len, current_timestamp);
+     }
+ 
+@@ -613,7 +615,7 @@ MCTN_DECL::insert(prefix_t const& new_prefix,
+                 // only reference to new_node is local
+             }
+         }
+-        __builtin_ia32_pause();
++        SPINLOCK_PAUSE();
+     }
+ }
+ 
+@@ -764,7 +766,7 @@ MCTN_DECL ::get_or_make_subnode_ref(const prefix_t& query_prefix,
+             // only reference to intermediate is local
+             delete intermediate;
+         }
+-        __builtin_ia32_pause();
++        SPINLOCK_PAUSE();
+     }
+ }
+ 
+@@ -982,7 +984,7 @@ MCTN_DECL::get_value(const prefix_t& query_prefix,
+             return ptr->get_value(query_prefix, storage);
+         }
+ 
+-        __builtin_ia32_pause();
++        SPINLOCK_PAUSE();
+     }
+ }
+ 
+diff --git a/lib/merkle_trie_toolkit/include/mtt/snapshot_trie/atomic_merkle_trie.h b/lib/merkle_trie_toolkit/include/mtt/snapshot_trie/atomic_merkle_trie.h
+index 0ae4cec..5460c40 100644
+--- a/lib/merkle_trie_toolkit/include/mtt/snapshot_trie/atomic_merkle_trie.h
++++ b/lib/merkle_trie_toolkit/include/mtt/snapshot_trie/atomic_merkle_trie.h
+@@ -1,4 +1,6 @@
+ #pragma once
++#include "utils/compat.h"
++
+ 
+ #include "mtt/common/prefix.h"
+ #include "mtt/common/types.h"
+@@ -357,7 +359,7 @@ class AtomicMerkleTrie
+                                                 const PrefixLenBits query_len)
+     {
+         static_assert(query_prefix_t::len() >= prefix_t::len(), "can't query for shorter prefix");
+-        auto* out = root->template get_or_make_subnode_ref(
++        auto* out = root->template get_or_make_subnode_ref<query_prefix_t>(
+             query_prefix, std::min(prefix_t::len(), query_len), gc);
+         root->invalidate_hash_to_node(out);
+         return out;
+@@ -493,7 +495,7 @@ AMTN_DECL::insert(prefix_t const& new_prefix,
+             delete new_node;
+             // only reference to new_node is local
+         }
+-        __builtin_ia32_pause();
++        SPINLOCK_PAUSE();
+     }
+ }
+ 
+@@ -640,7 +642,7 @@ AMTN_DECL ::get_or_make_subnode_ref(const query_prefix_t& query_prefix,
+             }
+             gc.free(intermediate);
+         }
+-        __builtin_ia32_pause();
++        SPINLOCK_PAUSE();
+     }
+ }
+ 
+diff --git a/lib/utility/include/utils/compat.h b/lib/utility/include/utils/compat.h
+index 5dd0088..39b4f72 100644
+--- a/lib/utility/include/utils/compat.h
++++ b/lib/utility/include/utils/compat.h
+@@ -1,8 +1,9 @@
+ #pragma once
+ 
+-//x86
+ #if __has_builtin(__builtin_ia32_pause)
+ #define SPINLOCK_PAUSE __builtin_ia32_pause
+-#elif __defined(__arm)
+-#define SPINLOCK_PAUSE __yield
+-#endif
+\ No newline at end of file
++#elif defined(__aarch64__) || defined(__arm64__) || defined(__arm__)
++#define SPINLOCK_PAUSE() __asm__ __volatile__("yield")
++#else
++#define SPINLOCK_PAUSE() __asm__ __volatile__("" ::: "memory")
++#endif
+diff --git a/lib/utility/include/utils/spinlock.h b/lib/utility/include/utils/spinlock.h
+index def8810..c23f1de 100644
+--- a/lib/utility/include/utils/spinlock.h
++++ b/lib/utility/include/utils/spinlock.h
+@@ -1,4 +1,6 @@
+-#pragma once
++#pragma once
++#include "utils/compat.h"
++
+ 
+ /*! \file spinlock.h
+ 
+@@ -28,7 +30,7 @@ class SpinMutex
+                     return;
+                 }
+             }
+-            __builtin_ia32_pause();
++            SPINLOCK_PAUSE();
+         }
+     }
+ 

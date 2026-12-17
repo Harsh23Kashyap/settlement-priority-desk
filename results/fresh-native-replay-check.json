@@ -1,0 +1,7 @@
+{
+  "passed": true,
+  "books": 64,
+  "price_scenarios": 256,
+  "csv_bodies_equal": 576,
+  "first_collection_unchanged": true
+}

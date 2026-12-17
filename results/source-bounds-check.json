@@ -1,0 +1,7 @@
+{
+  "passed": true,
+  "source_books": 64,
+  "source_offers": 36943,
+  "integer_orderbook_bound_pairs": 18688,
+  "method": "Independent scan of every exported offer at integer quote thresholds, without source trie or analyzer imports; unique owner/offer IDs checked."
+}

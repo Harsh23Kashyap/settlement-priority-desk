@@ -1,0 +1,23 @@
+========== trie configs ==========
+TRIE_LOG_HASH_RECORDS         = 0
+initialized sodium
+========== static configs ==========
+USE_TATONNEMENT_TIMEOUT_THREAD = 1
+DISABLE_PRICE_COMPUTATION      = 0
+DISABLE_LMDB                   = 0
+DETAILED_MOD_LOGGING           = 1
+PREALLOC_BLOCK_FILES           = 1
+ACCOUNT_DB_SYNC_IMMEDIATELY    = 0
+MAX_SEQ_NUMS_PER_BLOCK         = 64
+LOG_TRANSFERS                  = 0
+NUM_ACCOUNT_DB_SHARDS          = 16
+====================================
+output prefix is experiment_data/
+LP Solving Failed with status 10
+retrying without lower bounds
+LP Solving Failed with status 10
+retrying without lower bounds
+LP Solving Failed with status 10
+retrying without lower bounds
+LP Solving Failed with status 10
+retrying without lower bounds
