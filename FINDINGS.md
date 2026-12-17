@@ -1,4 +1,4 @@
-# Settlement-priority diagnostic — checked results, not yet published
+# Settlement-priority diagnostic — checked results
 
 Question: at SPEEDEX's fixed approximate quotes, what is the tradeoff between total trading value and value covered by the required lower fill bounds?
 
@@ -14,4 +14,4 @@ All 576 native CSV bodies match a fresh 64-book replay byte-for-byte. Every orig
 
 Independent integer scans of all 36,943 offers reproduce all 18,688 source bound pairs. A separate exact 243-assignment fixture checks the ordinary priority tradeoff; it is not part of the positive-fee source cohort.
 
-The local proposal-review application is implemented and has native desktop, phone, 200% text, policy/book selection, persistence/export, editor, HTTP404 and checksum recovery checks. Manual spoken-reader, OS motion preference and complete interaction-state/editor contrast checks remain gaps. Public curation, hosting and hosted-byte verification, then tracker/workbook entry, are pending. No outreach sent.
+The local proposal-review application is implemented and has native desktop, phone, 200% text, policy/book selection, persistence/export, editor, HTTP404 and checksum recovery checks. Manual spoken-reader, OS motion preference and complete interaction-state/editor contrast checks remain gaps. The research and application are published at https://harsh23kashyap.github.io/settlement-priority-desk/ with code at https://github.com/Harsh23Kashyap/settlement-priority-desk. The final release is checked against its CI Pages artifact and hosted files. No outreach sent.
