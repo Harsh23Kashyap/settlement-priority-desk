@@ -8,3 +8,11 @@
 
 .opening>*,.controls>*,header>*{min-width:0}h1,p,legend,summary{overflow-wrap:anywhere}.opening{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.tradeoff{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 @media(max-width:680px){.opening{grid-template-columns:minmax(0,1fr)}.tradeoff{grid-template-columns:1fr}.controls{grid-template-columns:minmax(0,1fr)}.brand{flex-wrap:wrap}}
+
+@media (max-width: 480px) {
+  .controls label:has(> select) { min-width: 0; overflow: clip; }
+  .controls select { min-width: 0; min-height: max(48px, 1.65em); }
+  .controls select:focus-visible { outline-offset: -3px; }
+  .plot-title { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .plot-title button { max-width: 100%; overflow-wrap: anywhere; }
+}
